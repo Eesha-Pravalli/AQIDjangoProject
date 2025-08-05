@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Live AQI Prediction</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; background-color: #f0f0f0; }
+        .box {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            max-width: 600px;
+            margin: auto;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        h2, h3, h4 { color: #2c3e50; }
+        input[type="text"] {
+            padding: 10px;
+            width: 80%;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+            margin-bottom: 10px;
+        }
+        button {
+            padding: 10px 20px;
+            margin-top: 10px;
+            background-color: #3498db;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #2980b9;
+        }
+        .error { color: red; }
+        ul { padding-left: 0; list-style: none; }
+        .back-btn {
+            display: inline-block;
+            margin-top: 15px;
+            background-color: #2ecc71;
+        }
+        .back-btn:hover {
+            background-color: #27ae60;
+        }
+        .source {
+            margin-top: 10px;
+            font-style: italic;
+            color: #555;
+        }
+    </style>
+</head>
+<body>
+    <div class="box">
+        <h2>🌍 Live AQI Checker</h2>
+        <form method="POST">
+            {% csrf_token %}
+            <input type="text" name="state" placeholder="Enter State name" required><br>
+            <input type="text" name="city" placeholder="Enter City name (optional)"><br>
+
+            <button type="submit">Get AQI</button>
+        </form>
+
+        {% if result %}
+            {% if result.error %}
+                <p class="error">{{ result.error }}</p>
+            {% else %}
+                <div class="source">📡 Data Source: {{ result.source }}</div>
+                {% if result.city_input != "N/A" %}
+                    <p><strong>City:</strong> {{ result.city_input }}</p>
+                {% else %}
+                    <p><strong>State:</strong> {{ result.state_input }}</p>
+                {% endif %}
+                <p><strong>📍 Nearest Station:</strong> {{ result.location }}</p>
+                <p><strong>📊 AQI:</strong> {{ result.aqi }}</p>
+                <p><strong>🔬 Dominant Pollutant:</strong> {{ result.dominant }}</p>
+                <p><strong>🏷️ Category:</strong> {{ result.category }}</p>
+
+                <h4>🧪 Pollutants:</h4>
+                <ul>
+                    {% for key, value in result.pollutants.items %}
+                        <li><strong>{{ key }}:</strong> {{ value }}</li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+        {% endif %}
+
+        <br>
+        <a href="{% url 'dashboard' %}"><button type="button" class="back-btn">🔙 Back to Dashboard</button></a>
+    </div>
+</body>
+</html>

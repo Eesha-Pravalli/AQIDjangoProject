@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Model AQI Prediction</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; background-color: #f4f4f4; }
+        .box {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            max-width: 600px;
+            margin: auto;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        input[type="text"], input[type="number"] {
+            width: 80%;
+            padding: 10px;
+            margin: 8px 0;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+        }
+        button {
+            padding: 10px 20px;
+            background-color: #3498db;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #2980b9;
+        }
+        .error { color: red; }
+        .back-btn {
+            margin-top: 15px;
+            background-color: #2ecc71;
+        }
+        .back-btn:hover {
+            background-color: #27ae60;
+        }
+    </style>
+</head>
+<body>
+    <div class="box">
+        <h2>📊 Model-Based AQI Prediction</h2>
+        <form method="POST">
+            {% csrf_token %}
+            <input type="text" name="city" placeholder="City (e.g., Delhi)" required><br>
+            <input type="number" step="any" name="pm25" placeholder="PM2.5" required><br>
+            <input type="number" step="any" name="pm10" placeholder="PM10" required><br>
+            <input type="number" step="any" name="no2" placeholder="NO2" required><br>
+            <input type="number" step="any" name="so2" placeholder="SO2" required><br>
+            <input type="number" step="any" name="co" placeholder="CO" required><br>
+            <input type="number" step="any" name="o3" placeholder="O3" required><br>
+            <button type="submit">Predict AQI</button>
+        </form>
+
+        {% if result %}
+            {% if result.error %}
+                <p class="error">{{ result.error }}</p>
+            {% else %}
+                <h3>Prediction Result</h3>
+                <p><strong>Predicted AQI:</strong> {{ result.aqi_value }}</p>
+<p><strong>Category:</strong> {{ result.predicted_category }}</p>
+
+            {% endif %}
+        {% endif %}
+
+        <br>
+        <a href="{% url 'dashboard' %}"><button type="button" class="back-btn">🔙 Back to Dashboard</button></a>
+    </div>
+</body>
+</html>
